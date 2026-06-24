@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מערכת מעקב — ישיבה לצעירים באיאן</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;500;600;700&display=swap');
+:root{
+  --ink:#1b2a4a;--ink-soft:#3a4a6b;--parch:#f6f3ec;--surface:#fff;--line:#e6e0d4;--muted:#7a7263;
+  --brand:#1d6e63;--brand-dark:#155349;
+  --green:#2e7d32;--green-bg:#e8f3e6;--amber:#c07800;--amber-bg:#faf0db;--red:#bf3a2f;--red-bg:#f9e7e4;
+  --shadow:0 1px 2px rgba(27,42,74,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Assistant',sans-serif;background:var(--parch);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.serif{font-family:'Frank Ruhl Libre',serif;font-weight:700;letter-spacing:-.01em}
+button{font-family:inherit;cursor:pointer}
+.hidden{display:none!important}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 0%,#fbf9f4,var(--parch))}
+.login-card{background:var(--surface);width:100%;max-width:400px;border:1px solid var(--line);border-radius:16px;padding:38px 34px;box-shadow:0 10px 40px rgba(27,42,74,.08);text-align:center}
+.crest{width:54px;height:54px;border-radius:14px;background:var(--ink);color:#f6f3ec;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-family:'Frank Ruhl Libre',serif;font-size:26px}
+.login-card h1{font-size:23px;margin-bottom:2px}
+.login-card .sub{color:var(--muted);font-size:14px;margin-bottom:24px}
+.field{text-align:right;margin-bottom:14px}
+.field label{display:block;font-size:13px;color:var(--ink-soft);margin-bottom:5px;font-weight:600}
+.field input{width:100%;height:42px;border:1px solid var(--line);border-radius:9px;padding:0 12px;font-family:inherit;font-size:15px;background:#fdfcf9}
+.field input:focus{outline:none;border-color:var(--brand)}
+.role-pick{display:flex;gap:6px;margin-bottom:20px}
+.role-pick button{flex:1;height:38px;border:1px solid var(--line);background:#fdfcf9;border-radius:9px;font-size:13px;font-weight:600;color:var(--ink-soft)}
+.role-pick button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn-primary{width:100%;height:44px;border:none;border-radius:9px;background:var(--brand);color:#fff;font-size:16px;font-weight:600}
+.btn-primary:hover{background:var(--brand-dark)}
+.demo-tag{margin-top:18px;font-size:12px;color:var(--muted)}
+#app{min-height:100vh;display:grid;grid-template-columns:230px 1fr}
+.side{background:var(--ink);color:#cfd6e4;padding:22px 16px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.side .brand{display:flex;align-items:center;gap:10px;margin-bottom:26px;padding:0 6px}
+.side .brand .crest{width:38px;height:38px;font-size:19px;margin:0;border-radius:10px;background:#26375c;color:#f0ecdf}
+.side .brand b{font-family:'Frank Ruhl Libre',serif;color:#fff;font-size:16px;line-height:1.2}
+.side .brand span{display:block;font-size:11px;color:#8a97b3;font-weight:400}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;color:#cfd6e4;font-size:15px;font-weight:500;border:none;background:none;width:100%;text-align:right}
+.nav-item:hover{background:#23355a;color:#fff}
+.nav-item.on{background:var(--brand);color:#fff}
+.nav-item.locked{opacity:.4}
+.nav-ico{width:20px;text-align:center;font-size:15px}
+.side .spacer{flex:1}
+.who{padding:12px;border-top:1px solid #2a3c61;font-size:13px}
+.who b{color:#fff;display:block;font-weight:600}
+.who span{color:#8a97b3}
+.switch{margin-top:8px;width:100%;height:32px;background:#23355a;border:none;color:#cfd6e4;border-radius:7px;font-size:12px;font-weight:600}
+.switch:hover{background:#2a3c61}
+.main{padding:26px 30px;max-width:1100px}
+.page-head{margin-bottom:18px}
+.page-head h2{font-size:25px}
+.page-head p{color:var(--muted);font-size:14px}
+.banner{background:var(--amber-bg);color:#8a5800;border:1px solid #ecd9af;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:600;margin-bottom:18px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:16px 18px;box-shadow:var(--shadow)}
+.metric .lbl{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:6px}
+.metric .val{font-family:'Frank Ruhl Libre',serif;font-size:29px;font-weight:700}
+.metric .val small{font-size:15px;color:var(--muted);font-weight:400}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:18px}
+.card h3{font-size:17px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.card h3 .hint{font-size:12px;color:var(--muted);font-weight:400;font-family:'Assistant'}
+.tierbar{display:flex;height:36px;border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+.tierbar div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;min-width:26px}
+.tg{background:var(--green)}.ta{background:var(--amber)}.tr{background:var(--red)}
+.tierlegend{display:flex;gap:14px;margin-top:12px;font-size:12.5px;color:var(--ink-soft);flex-wrap:wrap}
+.tierlegend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-left:6px;vertical-align:middle}
+.page-chip{position:relative;display:inline-flex;align-items:center;padding:3px 9px 3px 7px;border-radius:5px 5px 5px 0;font-size:12px;font-weight:700}
+.page-chip::after{content:"";position:absolute;bottom:-1px;right:-1px;border-width:0 0 6px 6px;border-style:solid}
+.pc-green{background:var(--green-bg);color:var(--green)}.pc-green::after{border-color:transparent transparent var(--green) transparent}
+.pc-amber{background:var(--amber-bg);color:var(--amber)}.pc-amber::after{border-color:transparent transparent var(--amber) transparent}
+.pc-red{background:var(--red-bg);color:var(--red)}.pc-red::after{border-color:transparent transparent var(--red) transparent}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{text-align:right;font-size:12.5px;color:var(--muted);font-weight:600;padding:0 9px 10px;border-bottom:1px solid var(--line)}
+tbody td{padding:11px 9px;border-bottom:1px solid #f0ebe0}
+tbody tr{cursor:pointer}tbody tr:hover{background:#faf8f2}
+.bname{font-weight:600}
+.shiur-tag{font-size:11px;background:#eef0f5;color:var(--ink-soft);border-radius:5px;padding:1px 7px;font-weight:700}
+.num{font-weight:600}.num.bad{color:var(--red)}
+.mini{color:var(--muted);font-size:13px}
+.none{color:var(--muted);font-style:normal;font-size:13px}
+.tag-risk{font-size:11px;background:var(--red-bg);color:var(--red);padding:2px 7px;border-radius:20px;font-weight:700;margin-right:6px}
+.scrim{position:fixed;inset:0;background:rgba(27,42,74,.32);display:flex;justify-content:flex-start;z-index:40}
+.drawer{background:var(--surface);width:440px;max-width:92vw;height:100%;overflow-y:auto;padding:24px 26px;box-shadow:-8px 0 30px rgba(27,42,74,.15);animation:slide .22s ease}
+@keyframes slide{from{transform:translateX(-30px);opacity:.4}to{transform:none;opacity:1}}
+.dr-top{display:flex;justify-content:space-between;align-items:flex-start}
+.dr-top h2{font-size:22px}
+.x{background:none;border:none;font-size:22px;color:var(--muted)}
+.dr-sub{color:var(--muted);font-size:13.5px;margin-bottom:18px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:18px}
+.stat{background:var(--parch);border-radius:10px;padding:10px 8px;text-align:center}
+.stat .n{font-family:'Frank Ruhl Libre',serif;font-size:20px;font-weight:700}
+.stat .k{font-size:11.5px;color:var(--muted);font-weight:600}
+.sec-title{font-size:13px;color:var(--muted);font-weight:700;margin:16px 0 8px}
+.tlist{font-size:13.5px}
+.tlist .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f0ebe0}
+.tlist .row span{color:var(--muted)}
+.task{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px solid #f0ebe0;font-size:14px}
+.task input{margin-top:4px;width:16px;height:16px;accent-color:var(--brand)}
+.task .by{font-size:12px;color:var(--muted)}
+.mentor-line{display:flex;align-items:center;gap:10px;background:var(--parch);border-radius:10px;padding:10px 12px;font-size:14px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#f0ecdf;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.lock-card{background:var(--surface);border:1px dashed #d8cfba;border-radius:13px;padding:34px;text-align:center;color:var(--muted)}
+.lock-card .ico{font-size:30px;margin-bottom:8px}
+.lock-card b{color:var(--ink-soft);display:block;font-size:16px;font-family:'Frank Ruhl Libre',serif}
+.mentor-card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:16px 18px;margin-bottom:12px;box-shadow:var(--shadow)}
+.mentor-card .mh{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.mentor-card .mh b{font-size:16px}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px}
+.bchip{background:var(--parch);border:1px solid var(--line);border-radius:20px;padding:3px 11px;font-size:13px;font-weight:600;color:var(--ink-soft)}
+.open-tasks{font-size:13px;color:var(--amber);font-weight:700;margin-top:8px}
+.shimur-mini{display:flex;height:8px;border-radius:4px;overflow:hidden;width:120px;border:1px solid var(--line)}
+.shimur-mini div{height:100%}
+@media(max-width:820px){#app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.side .brand{width:100%}.side .spacer,.who{display:none}.metrics{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="login-card">
+    <div class="crest">ב</div>
+    <h1>ישיבה לצעירים באיאן</h1>
+    <div class="sub">מערכת מעקב ודוחות תלמידים · מודיעין עילית</div>
+    <div class="field"><label>שם משתמש</label><input id="u" value="manager" autocomplete="off"></div>
+    <div class="field"><label>סיסמה</label><input id="p" type="password" value="••••••••"></div>
+    <label style="display:block;text-align:right;font-size:13px;color:var(--ink-soft);font-weight:600;margin-bottom:6px">תפקיד (לצורך ההדמיה)</label>
+    <div class="role-pick" id="rolePick">
+      <button data-r="admin" class="on">מנהל</button>
+      <button data-r="mashgiach">משגיח</button>
+      <button data-r="secretary">מזכיר</button>
+    </div>
+    <button class="btn-primary" onclick="enter()">כניסה למערכת</button>
+    <div class="demo-tag">הדמיה · שמות ונתונים לדוגמה בלבד</div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <aside class="side">
+    <div class="brand"><div class="crest">ב</div><div><b>באיאן</b><span>מעקב תלמידים</span></div></div>
+    <button class="nav-item on" data-v="dash" onclick="go('dash')"><span class="nav-ico">▦</span> דשבורד</button>
+    <button class="nav-item" data-v="bochurim" onclick="go('bochurim')"><span class="nav-ico">☰</span> בחורים</button>
+    <button class="nav-item" data-v="shimur" onclick="go('shimur')"><span class="nav-ico">▣</span> שימור דפים</button>
+    <button class="nav-item" data-v="mentors" onclick="go('mentors')"><span class="nav-ico">⚯</span> חונכים</button>
+    <button class="nav-item" data-v="reports" onclick="go('reports')"><span class="nav-ico">▤</span> דוחות</button>
+    <div class="spacer"></div>
+    <div class="who">מחובר/ת כ:<b id="whoName">מנהל הישיבה</b><span id="whoPerm">צפייה מלאה</span>
+      <button class="switch" onclick="logout()">החלפת משתמש / יציאה</button></div>
+  </aside>
+  <main class="main">
+    <div class="banner">הדמיה חיה · שמות ונתונים בדויים. את שדות ההזנה והעיצוב נדייק באפיון.</div>
+    <div id="view"></div>
+  </main>
+</div>
+<div id="drawer-mount"></div>
+
+<script>
+const mentors={m1:"הרב כהן",m2:"הרב פרידמן",m3:"הרב לוי"};
+/* mentor may be null — not every bochur has a chonech */
+const students=[
+ {id:1,name:"שמואל ברגר",shiur:"ב",iyun:93,bekius:88,late:1,absent:0,mentor:"m1",masechet:"קידושין",learn:30,recall:14,retain:34,
+   iyunT:[["שופטים","אלול",95],["כי תצא","אלול",91]],bekiusT:[["וארא","אלול",88]],tasks:[{t:"חזרה על קידושין דף ב'",done:false,by:"הרב כהן"}]},
+ {id:2,name:"יוסף ווייס",shiur:"ב",iyun:90,bekius:85,late:2,absent:1,mentor:null,masechet:"קידושין",learn:36,recall:12,retain:22,
+   iyunT:[["שופטים","אלול",90]],bekiusT:[["וארא","אלול",85]],tasks:[]},
+ {id:3,name:"אהרן פרידמן",shiur:"ב",iyun:79,bekius:74,late:4,absent:2,mentor:"m2",masechet:"קידושין",learn:44,recall:10,retain:14,
+   iyunT:[["שופטים","אלול",80],["כי תבוא","אלול",78]],bekiusT:[["לך לך","אלול",74]],tasks:[{t:"השלמת שיעור שהוחסר",done:false,by:"הרב פרידמן"}]},
+ {id:4,name:"מנחם רוט",shiur:"א",iyun:62,bekius:58,late:6,absent:5,mentor:"m3",masechet:"קידושין",learn:52,recall:9,retain:7,
+   iyunT:[["שופטים","אלול",60]],bekiusT:[["וירא","אלול",58]],tasks:[{t:"פגישת חיזוק אישית",done:false,by:"הרב לוי"},{t:"מעקב הגעה בזמן לסדר בוקר",done:false,by:"הרב לוי"}]},
+ {id:5,name:"דוד אונגר",shiur:"ב",iyun:96,bekius:94,late:0,absent:0,mentor:null,masechet:"קידושין",learn:22,recall:11,retain:45,
+   iyunT:[["שופטים","אלול",98],["ניצבים","אלול",95]],bekiusT:[["וארא","אלול",94]],tasks:[]},
+ {id:6,name:"נפתלי שטרן",shiur:"א",iyun:74,bekius:71,late:3,absent:3,mentor:"m2",masechet:"קידושין",learn:46,recall:12,retain:10,
+   iyunT:[["שופטים","אלול",75]],bekiusT:[["לך לך","אלול",71]],tasks:[{t:"שיחת עידוד בנושא מתמדה",done:true,by:"הרב פרידמן"}]},
+ {id:7,name:"אליהו גרוס",shiur:"א",iyun:58,bekius:55,late:7,absent:6,mentor:"m3",masechet:"קידושין",learn:55,recall:8,retain:5,
+   iyunT:[["שופטים","אלול",57]],bekiusT:[["וירא","אלול",55]],tasks:[{t:"בירור סיבת היעדרויות",done:false,by:"הרב לוי"}]},
+ {id:8,name:"יעקב הופמן",shiur:"ב",iyun:88,bekius:84,late:1,absent:1,mentor:null,masechet:"קידושין",learn:33,recall:15,retain:25,
+   iyunT:[["שופטים","אלול",88]],bekiusT:[["וארא","אלול",84]],tasks:[]},
+ {id:9,name:"מרדכי לנדאו",shiur:"ב",iyun:81,bekius:79,late:2,absent:2,mentor:"m1",masechet:"קידושין",learn:40,recall:13,retain:14,
+   iyunT:[["שופטים","אלול",82]],bekiusT:[["לך לך","אלול",79]],tasks:[{t:"חיזוק בעיון",done:false,by:"הרב כהן"}]},
+ {id:10,name:"ישראל ויזל",shiur:"א",iyun:91,bekius:87,late:1,absent:0,mentor:null,masechet:"קידושין",learn:28,recall:14,retain:30,
+   iyunT:[["שופטים","אלול",92]],bekiusT:[["וירא","אלול",87]],tasks:[]},
+];
+const roleInfo={admin:{name:"מנהל הישיבה",perm:"צפייה מלאה בכל הנתונים והדוחות"},mashgiach:{name:"המשגיח",perm:"צפייה מלאה בכל הנתונים והדוחות"},secretary:{name:"המזכיר",perm:"הזנת נתונים בלבד · ללא צפייה בדוחות"}};
+let role="admin";
+
+document.querySelectorAll('#rolePick button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#rolePick button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  document.getElementById('u').value=b.dataset.r;});
+function enter(){role=document.querySelector('#rolePick button.on').dataset.r;
+  document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');
+  document.getElementById('whoName').textContent=roleInfo[role].name;document.getElementById('whoPerm').textContent=roleInfo[role].perm;
+  applyRoleNav();go('dash');}
+function logout(){document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden');}
+function applyRoleNav(){const locked=role==='secretary';
+  document.querySelectorAll('.nav-item').forEach(n=>{const v=n.dataset.v;
+    if(locked&&v!=='bochurim')n.classList.add('locked');else n.classList.remove('locked');});}
+function go(v){if(role==='secretary'&&v!=='bochurim')v='bochurim';
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('on',n.dataset.v===v));
+  const el=document.getElementById('view');
+  el.innerHTML=({dash:renderDash,bochurim:renderBochurim,shimur:renderShimur,mentors:renderMentors,reports:renderReports}[v])();}
+
+function avg(arr){return Math.round(arr.reduce((a,b)=>a+b,0)/arr.length);}
+function pageChip(t,txt){const c={green:"pc-green",amber:"pc-amber",red:"pc-red"}[t];return `<span class="page-chip ${c}">${txt}</span>`;}
+
+function renderDash(){
+  const total=students.length;
+  const iyunAvg=avg(students.map(s=>s.iyun)),bekAvg=avg(students.map(s=>s.bekius));
+  const open=students.reduce((s,x)=>s+x.tasks.filter(t=>!t.done).length,0);
+  const risk=students.filter(s=>s.absent>=4).sort((a,b)=>b.absent-a.absent);
+  const learn=students.reduce((a,s)=>a+s.learn,0),recall=students.reduce((a,s)=>a+s.recall,0),retain=students.reduce((a,s)=>a+s.retain,0);
+  return `
+  <div class="page-head"><h2>דשבורד</h2><p>תמונת מצב כללית · ${total} בחורים (יעד גדילה: 120) · שיעורים א'–ב'</p></div>
+  <div class="metrics">
+    <div class="metric"><div class="lbl">בחורים פעילים</div><div class="val">${total}</div></div>
+    <div class="metric"><div class="lbl">ממוצע עיון</div><div class="val">${iyunAvg}</div></div>
+    <div class="metric"><div class="lbl">ממוצע בקיאות</div><div class="val">${bekAvg}</div></div>
+    <div class="metric"><div class="lbl">משימות חונכים פתוחות</div><div class="val">${open}</div></div>
+  </div>
+  <div class="grid2">
+    <div>
+      <div class="card"><h3>שימור דפים — מצב כולל <span class="hint">תוכנית "למשמרת עולם"</span></h3>
+        <div class="tierbar"><div class="tr" style="flex:${learn}">${learn}</div><div class="ta" style="flex:${recall}">${recall}</div><div class="tg" style="flex:${retain}">${retain}</div></div>
+        <div class="tierlegend">
+          <span><i style="background:var(--red)"></i>ללימוד</span>
+          <span><i style="background:var(--amber)"></i>לזימון</span>
+          <span><i style="background:var(--green)"></i>לשימור (שמור)</span>
+        </div>
+      </div>
+      <div class="card"><h3>טעונים תשומת לב <span class="hint">ריבוי חיסורים</span></h3>
+        <table><tbody>
+        ${risk.map(s=>`<tr onclick="openProfile(${s.id})"><td class="bname">${s.name} <span class="tag-risk">מעקב</span></td>
+          <td><span class="shiur-tag">שיעור ${s.shiur}</span></td><td class="num bad">${s.absent} חיסורים</td><td class="mini">${s.late} איחורים</td></tr>`).join('')}
+        </tbody></table>
+      </div>
+    </div>
+    <div>
+      <div class="card"><h3>חלוקת ציוני עיון</h3>${gradeRows('iyun')}</div>
+      <div class="card"><h3>פעילות אחרונה</h3>
+        <div style="font-size:14px;color:var(--ink-soft);line-height:2.1">
+          <div>· המזכיר עדכן נוכחות סדר בוקר — היום</div>
+          <div>· נקלטו ציוני מבחן עיון פרשת שופטים</div>
+          <div>· מנחם רוט עלה ל-52 דפים ללימוד</div>
+          <div>· הרב לוי הוסיף משימת המשך</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function gradeRows(k){
+  const b=[["90-100",s=>s[k]>=90],["80-89",s=>s[k]>=80&&s[k]<90],["70-79",s=>s[k]>=70&&s[k]<80],["מתחת ל-70",s=>s[k]<70]];
+  const max=students.length;
+  return b.map(([l,fn])=>{const n=students.filter(fn).length;
+    return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:14px">
+      <span style="width:80px;color:var(--muted)">${l}</span>
+      <div style="flex:1;background:#f0ebe0;border-radius:6px;height:16px;overflow:hidden"><div style="width:${n/max*100}%;height:100%;background:var(--brand)"></div></div>
+      <b style="width:20px;text-align:left">${n}</b></div>`;}).join('');
+}
+function renderBochurim(){
+  const entry=role==='secretary';
+  return `<div class="page-head"><h2>בחורים</h2><p>${entry?'מצב הזנה · עדכון נוכחות וציונים':'לחיצה על שורה פותחת כרטיס בחור'}</p></div>
+  <div class="card" style="padding:8px 14px"><table>
+    <thead><tr><th>שם הבחור</th><th>שיעור</th><th>עיון</th><th>בקיאות</th><th>איחורים</th><th>חיסורים</th><th>שימור</th><th>חונך</th></tr></thead>
+    <tbody>${students.map(s=>`<tr onclick="${entry?`enterData(${s.id})`:`openProfile(${s.id})`}">
+      <td class="bname">${s.name}</td><td><span class="shiur-tag">${s.shiur}</span></td>
+      <td class="num ${s.iyun<70?'bad':''}">${s.iyun}</td><td class="num ${s.bekius<70?'bad':''}">${s.bekius}</td>
+      <td class="mini">${s.late}</td><td class="mini">${s.absent}</td>
+      <td>${shimurMini(s)}</td>
+      <td>${s.mentor?`<span class="mini">${mentors[s.mentor]}</span>`:`<span class="none">— ללא —</span>`}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+function shimurMini(s){const t=s.learn+s.recall+s.retain;
+  return `<div class="shimur-mini" title="ללימוד ${s.learn} · לזימון ${s.recall} · שמור ${s.retain}">
+    <div style="width:${s.learn/t*100}%;background:var(--red)"></div>
+    <div style="width:${s.recall/t*100}%;background:var(--amber)"></div>
+    <div style="width:${s.retain/t*100}%;background:var(--green)"></div></div>`;
+}
+function enterData(id){const s=students.find(x=>x.id===id);
+  alert(`מצב הזנה (מזכיר) — ${s.name}\n\nכאן יוזנו: נוכחות / איחור / חיסור, וציוני עיון ובקיאות.\nתפקיד המזכיר: הזנה בלבד — ללא צפייה בדוחות ובניתוחים.`);}
+function renderShimur(){
+  return `<div class="page-head"><h2>שימור דפים</h2><p>תוכנית "למשמרת עולם" · סטטוס הדפים לכל בחור (אדום=ללימוד · כתום=לזימון · ירוק=שמור)</p></div>
+  <div class="card" style="padding:8px 14px"><table>
+    <thead><tr><th>שם הבחור</th><th>מסכת</th><th>ללימוד</th><th>לזימון</th><th>שמור</th><th>התפלגות</th></tr></thead>
+    <tbody>${students.slice().sort((a,b)=>b.retain-a.retain).map(s=>`<tr onclick="openProfile(${s.id})">
+      <td class="bname">${s.name} <span class="shiur-tag">${s.shiur}</span></td><td class="mini">${s.masechet}</td>
+      <td>${pageChip('red',s.learn)}</td><td>${pageChip('amber',s.recall)}</td><td>${pageChip('green',s.retain)}</td>
+      <td>${shimurMini(s)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function renderMentors(){
+  const assigned=Object.entries(mentors);
+  const noMentor=students.filter(s=>!s.mentor);
+  return `<div class="page-head"><h2>חונכים</h2><p>שיוך חונך לתלמיד · מעקב ומשימות המשך · (לא לכל בחור משויך חונך)</p></div>
+  ${assigned.map(([mid,mname])=>{const kids=students.filter(s=>s.mentor===mid);
+    const open=kids.reduce((a,k)=>a+k.tasks.filter(t=>!t.done).length,0);
+    return `<div class="mentor-card"><div class="mh"><div class="av">${mname.replace('הרב ','').slice(0,2)}</div><b>${mname}</b><span class="mini">· ${kids.length} בחורים</span></div>
+      <div class="chip-row">${kids.map(k=>`<span class="bchip" onclick="openProfile(${k.id})">${k.name}</span>`).join('')}</div>
+      <div class="open-tasks" style="${open?'':'color:var(--green)'}">● ${open?open+' משימות המשך פתוחות':'אין משימות פתוחות'}</div></div>`;}).join('')}
+  <div class="card"><h3>בחורים ללא חונך <span class="hint">שיוך אופציונלי</span></h3>
+    <div class="chip-row">${noMentor.map(k=>`<span class="bchip" onclick="openProfile(${k.id})">${k.name}</span>`).join('')}</div></div>`;
+}
+function renderReports(){
+  return `<div class="page-head"><h2>דוחות</h2><p>הפקה, ייצוא והדפסה — פר בחור / שיעור / זמן</p></div>
+  <div class="card"><h3>דוחות זמינים</h3>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:6px">
+    ${['דוח תלמיד (מלא)','ממוצעי עיון ובקיאות','ממוצע זמן חורף / קיץ','דוח איחורים וחיסורים','שימור דפים לפי בחור','דוח חונכים ומשימות'].map(r=>`<div style="border:1px solid var(--line);border-radius:10px;padding:14px;font-weight:600;color:var(--ink-soft);background:#fdfcf9">▤ ${r}</div>`).join('')}
+    </div></div>`;
+}
+function openProfile(id){
+  const s=students.find(x=>x.id===id);const t=s.learn+s.recall+s.retain;
+  document.getElementById('drawer-mount').innerHTML=`<div class="scrim" onclick="if(event.target===this)closeProfile()">
+    <div class="drawer"><div class="dr-top"><h2>${s.name}</h2><button class="x" onclick="closeProfile()">✕</button></div>
+    <div class="dr-sub"><span class="shiur-tag">שיעור ${s.shiur}</span> &nbsp; חונך: ${s.mentor?mentors[s.mentor]:'<span class="none">ללא חונך משויך</span>'}</div>
+    <div class="stat-grid">
+      <div class="stat"><div class="n">${s.iyun}</div><div class="k">עיון</div></div>
+      <div class="stat"><div class="n">${s.bekius}</div><div class="k">בקיאות</div></div>
+      <div class="stat"><div class="n">${s.late}</div><div class="k">איחורים</div></div>
+      <div class="stat"><div class="n">${s.absent}</div><div class="k">חיסורים</div></div>
+    </div>
+    <div class="sec-title">שימור דפים · ${s.masechet}</div>
+    <div class="tierbar" style="height:30px"><div class="tr" style="flex:${s.learn}">${s.learn}</div><div class="ta" style="flex:${s.recall}">${s.recall}</div><div class="tg" style="flex:${s.retain}">${s.retain}</div></div>
+    <div class="tierlegend"><span><i style="background:var(--red)"></i>ללימוד</span><span><i style="background:var(--amber)"></i>לזימון</span><span><i style="background:var(--green)"></i>שמור</span></div>
+    <div class="sec-title">מבחני עיון אחרונים</div>
+    <div class="tlist">${s.iyunT.map(r=>`<div class="row"><span>${r[0]} · ${r[1]}</span><b>${r[2]}</b></div>`).join('')}</div>
+    <div class="sec-title">מבחני בקיאות אחרונים</div>
+    <div class="tlist">${s.bekiusT.map(r=>`<div class="row"><span>${r[0]} · ${r[1]}</span><b>${r[2]}</b></div>`).join('')}</div>
+    <div class="sec-title">חונך ומשימות המשך</div>
+    ${s.mentor?`<div class="mentor-line"><div class="av">${mentors[s.mentor].replace('הרב ','').slice(0,2)}</div><div><b>${mentors[s.mentor]}</b><div class="mini">חונך אישי</div></div></div>
+      <div style="margin-top:10px">${s.tasks.length?s.tasks.map(t=>`<div class="task"><input type="checkbox" ${t.done?'checked':''}><div><div style="${t.done?'text-decoration:line-through;color:var(--muted)':''}">${t.t}</div><div class="by">נוסף ע"י ${t.by}</div></div></div>`).join(''):`<div class="mini" style="padding:8px 0">אין משימות פתוחות</div>`}</div>`
+    :`<div class="lock-card" style="padding:18px"><div class="mini">לבחור זה לא משויך חונך. ניתן לשייך חונך בעת הצורך.</div></div>`}
+    </div></div>`;
+}
+function closeProfile(){document.getElementById('drawer-mount').innerHTML='';}
+</script>
+</body>
+</html>
